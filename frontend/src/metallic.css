@@ -1,0 +1,144 @@
+/* Pearl, brushed steel and graphite. Existing theme and semantic states remain available. */
+:root {
+  --page: #edf0f4;
+  --surface: #f9fafc;
+  --soft: #e4e9ef;
+  --text: #232c38;
+  --ink: #1c2531;
+  --muted: #606d7d;
+  --border: #cbd3de;
+  --field: #f4f6f9;
+  --field-border: #b4c0ce;
+  --hover: #dfe5ed;
+  --link: #465f79;
+  --lime: #c3cfdc;
+  --metal-primary: linear-gradient(125deg, #f4f7fa 0%, #c1ccd9 34%, #e0e7ef 53%, #a8b6c7 100%);
+  --metal-panel: linear-gradient(135deg, #ffffff 0%, #f4f6f9 48%, #e9edf3 100%);
+  --metal-dark-panel: linear-gradient(135deg, #344152 0%, #1a2330 50%, #2d3949 100%);
+  --metal-text: linear-gradient(110deg, #44576d 8%, #8395ab 45%, #3e5065 78%);
+  --metal-glow: #b0c0d23b;
+  --weight-color: #546b85;
+  --weight-opacity: .085;
+  color: var(--text);
+  background: var(--page);
+}
+
+:root[data-theme=dark] {
+  --page: #11151c;
+  --surface: #1c222d;
+  --soft: #181e28;
+  --text: #edf1f6;
+  --ink: #1c2531;
+  --muted: #abb6c7;
+  --border: #374252;
+  --field: #171d27;
+  --field-border: #536176;
+  --hover: #293444;
+  --link: #c2d0e1;
+  --lime: #cbd6e4;
+  --metal-primary: linear-gradient(125deg, #f4f7fb 0%, #b4c2d4 33%, #e3eaf3 53%, #98abc2 100%);
+  --metal-panel: linear-gradient(135deg, #262e3b 0%, #1b222d 48%, #202937 100%);
+  --metal-dark-panel: linear-gradient(135deg, #303c4e 0%, #171f2b 52%, #273448 100%);
+  --metal-text: linear-gradient(110deg, #f4f7fb 8%, #9aadc7 45%, #e0e9f5 78%);
+  --metal-glow: #718bb524;
+  --weight-color: #c0cee0;
+  --weight-opacity: .075;
+}
+
+body { background: var(--page); }
+#root { position: relative; isolation: isolate; min-height: 100vh; }
+.ambient-weights { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: paint; background: radial-gradient(ellipse at 85% 9%, var(--metal-glow), transparent 50%), radial-gradient(ellipse at 5% 75%, var(--metal-glow), transparent 50%); }
+.ambient-grain { position: absolute; inset: 0; background: repeating-linear-gradient(110deg, transparent 0 3px, #768ba009 3px 4px); opacity: .7; }
+.ambient-weight { position: absolute; color: var(--weight-color); opacity: var(--weight-opacity); animation: weight-drift var(--drift-time, 30s) ease-in-out infinite alternate; transform: translate3d(0, 0, 0) rotate(var(--tilt)); }
+.ambient-weight svg { display: block; width: 100%; height: 100%; }
+.weight-one { width: 350px; left: -115px; top: 18%; --tilt: -30deg; --drift-time: 32s; }
+.weight-two { width: 190px; right: -58px; top: 9%; --tilt: 10deg; --drift-time: 27s; animation-delay: -12s; }
+.weight-three { width: 145px; left: 13%; top: 65%; --tilt: -17deg; --drift-time: 35s; animation-delay: -20s; opacity: calc(var(--weight-opacity) * .65); }
+.weight-four { width: 330px; right: 5%; bottom: -30px; --tilt: 23deg; --drift-time: 38s; animation-delay: -16s; }
+.weight-five { width: 200px; right: -60px; top: 51%; --tilt: -60deg; --drift-time: 29s; animation-delay: -7s; opacity: calc(var(--weight-opacity) * .65); }
+.ambient-weights[data-paused=true] .ambient-weight { animation-play-state: paused; }
+@keyframes weight-drift {
+  from { transform: translate3d(0, 0, 0) rotate(var(--tilt)); }
+  to { transform: translate3d(9px, -18px, 0) rotate(calc(var(--tilt) + 4deg)); }
+}
+
+.announcement, .lime, .lime:hover, .art-sticker, .member-avatar, .trainer-experience, .consultation-badge { background: var(--metal-primary); color: var(--ink); }
+.announcement { border-bottom: 1px solid #ffffff60; text-shadow: 0 1px #ffffff70; }
+.button.lime { border: 1px solid #a5b3c4; box-shadow: inset 0 1px 0 #ffffff90, 0 5px 14px #18223212; }
+.button.lime:hover:not(:disabled) { box-shadow: inset 0 1px 0 #ffffffbd, 0 7px 20px #18223222; }
+.header { background: linear-gradient(100deg, transparent, var(--page) 35%, var(--page) 75%, transparent); }
+.logo-dot, .section-heading h1 span, .section-heading h2 span, .account-entry h1 span, .loyalty-heading h2 span, .class-description-content h2 span { color: var(--link); }
+.hero h1>span { background: var(--metal-text); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: var(--link); }
+.hero-copy>p, .hero-proof, .hero-proof strong, .footer>span { color: var(--muted); }
+.pulse-dot { background: #8095ae; box-shadow: 0 0 0 4px #8095ae16; }
+.hero-art { background: radial-gradient(ellipse at 90% 0%, #7189ab3b, transparent 60%), linear-gradient(140deg, #303d50, #151c28 65%, #25344a); color: #e9eff7; border: 1px solid #46576c; box-shadow: inset 0 1px 0 #e5edf325, 0 18px 45px #111a2a20; }
+.art-grid { background-image: linear-gradient(#8ba4c120 1px, transparent 1px), linear-gradient(90deg, #8ba4c120 1px, transparent 1px); }
+.orbit { border-color: #adbedb3d; }
+.art-label span, .art-arrow { color: #d3deec; }
+.art-sticker { box-shadow: inset 0 1px 0 #fff, 0 10px 28px #0002; }
+.features-strip { background: var(--soft); border-color: var(--border); }
+.features-strip svg { color: var(--link); }
+.plans-section { background: linear-gradient(125deg, #aab8c51a, #94a8c00a); }
+.plan:not(.featured), .settings-card, .trainer-card, .contact-card, .reward-card, .visit-card, .voucher, .page-shortcut, .account-box, .auth-modal, .class-description-modal, .location, .contact-clubs>article { background: var(--metal-panel); border-color: var(--border); box-shadow: inset 0 1px 0 #ffffff18, 0 8px 24px #101b2a06; }
+.plan.featured, [data-theme=dark] .plan.featured { background: var(--metal-primary); border-color: #a5b5ca; color: var(--ink); box-shadow: inset 0 1px 0 #ffffffb0, 0 14px 38px #101b2a1c; }
+.plan.featured>p, .plan.featured li, .plan.featured .plan-duration, .plan.featured .price small { color: #354354; }
+.plan.featured .plan-divider { background: #35435433; }
+.plan.featured li svg { color: #354354; }
+.plan-ribbon { background: var(--metal-dark-panel); color: #dce6f3; }
+.plan:not(.featured) li svg { color: var(--link); }
+.points-card { background: var(--metal-dark-panel); }
+.icon-button:hover { background: var(--hover); }
+.membership-card, .closing { background: var(--metal-dark-panel); color: #edf2f9; border-color: #46566c; box-shadow: inset 0 1px 0 #ffffff18; }
+.membership-card p, .closing>span { color: #c1cddd; }
+.day.selected, .account-tabs button[aria-pressed=true] { background: var(--metal-dark-panel); border-color: #52647c; color: #f4f7fb; }
+.day.selected>span { color: #d5deeb; }
+.class-mark { background: #dfe6ef; color: #60748e; }
+.mark-1 { background: #e9e3db; color: #7c6b55; }
+.mark-2 { background: #e3e5ef; color: #6b7691; }
+.spots { color: #476e63; }
+.spots i, .member-status i { background: #67998b; }
+.booked, .order-status.paid, .form-success { background: #e6eeeb; color: #315d50; }
+.location-visual { background: #dfe5ed; }
+.visual-1 { background: #d7e0e9; }
+.map-grid { background-image: linear-gradient(#c6d0dd 4px, transparent 4px), linear-gradient(90deg, #c6d0dd 4px, transparent 4px); }
+.map-road { background: #f0f4f8; border-color: #c7d1df; }
+.map-pin { background: #34445b; color: #eef3fa; }
+.map-coordinate { background: #f0f4f8e6; color: #43546b; }
+.club-number { color: #788da370; }
+.page-shortcut:hover { border-color: #859ab5; }
+.nav>a[aria-current=page]:not(.button), .nav>a:not(.button):hover, .text-link:hover, .auth-switch button, .auth-brand, .settings-title svg, .page-shortcut>svg, .contact-card>svg, .contact-demo-note>svg, .contact-clubs>article>svg, .reward-card>svg, .trainer-qualifications svg, .consultation-intro>svg { color: var(--link); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .faq-list summary:focus-visible { outline-color: #839bb9; }
+.password-visibility input { accent-color: #617b9c; }
+.motion-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 8px 0; color: var(--muted); font-size: 10px; }
+.motion-toggle:hover:not(:disabled) { color: var(--link); }
+
+[data-theme=dark] .class-mark { background: #2d3a4d; color: #c0cde0; }
+[data-theme=dark] .mark-1 { background: #3b352d; color: #d5c3a8; }
+[data-theme=dark] .mark-2 { background: #32374a; color: #c1c9e2; }
+[data-theme=dark] .day.selected, [data-theme=dark] .account-tabs button[aria-pressed=true], [data-theme=dark] .points-card { background: var(--metal-primary); color: var(--ink); border-color: #9baec5; }
+[data-theme=dark] .day.selected>span, [data-theme=dark] .points-card p { color: #3d4d61; }
+[data-theme=dark] .points-card>svg, [data-theme=dark] .points-card>strong small { color: var(--ink); }
+[data-theme=dark] .spots { color: #a6c9bd; }
+[data-theme=dark] .booked, [data-theme=dark] .order-status.paid, [data-theme=dark] .form-success { background: #253b35; color: #bfded1; }
+[data-theme=dark] .location-visual { background: #263140; }
+[data-theme=dark] .visual-1 { background: #293645; }
+[data-theme=dark] .map-grid { background-image: linear-gradient(#364457 4px, transparent 4px), linear-gradient(90deg, #364457 4px, transparent 4px); }
+[data-theme=dark] .map-road { background: #52647d; border-color: #3b4b62; }
+[data-theme=dark] .map-coordinate { background: #1a2330e8; color: #cfdaea; }
+[data-theme=dark] .club-number { color: #bacbdf70; }
+[data-theme=dark] .class-description-content h2 span { color: var(--link); }
+
+@media(max-width:800px) {
+  .weight-one { width: 260px; left: -130px; top: 20%; }
+  .weight-two { width: 150px; right: -78px; }
+  .weight-three, .weight-five { display: none; }
+  .weight-four { width: 230px; right: -80px; bottom: 4%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ambient-weight { animation: none !important; transform: rotate(var(--tilt)); }
+}
+@media(forced-colors:active) {
+  .ambient-weights { display: none; }
+  .hero h1>span { background: none; -webkit-text-fill-color: CanvasText; color: CanvasText; }
+}
+

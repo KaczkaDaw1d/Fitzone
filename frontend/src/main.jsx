@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, ArrowRight, Check, MapPin, Clock3, CalendarDays, UserRound, X, Menu, Dumbbell, MoveUpRight, LogOut, LoaderCircle, AlertCircle, CheckCircle2, Sun, Moon } from 'lucide-react';
 import './style.css';
+import './metallic.css';
+import { AtmosphereProvider, MotionToggle } from './Atmosphere';
 import AccountSettings from './AccountSettings';
 import ClassDetails from './ClassDetails';
 import ContactPage from './ContactPage';
@@ -226,7 +228,7 @@ function App() {
       {!['/', '/grafik', '/karnety', '/kluby', '/trenerzy', '/kontakt', '/konto', '/konto/ustawienia', '/konto/nagrody'].includes(path) && <section className="section section-width account-entry"><h1>Nie znaleziono strony.</h1><Link href="/" className="button lime">Wróć na stronę główną</Link></section>}
       {isHome && <section className="closing section-width"><span>NAJTRUDNIEJSZY JEST PIERWSZY KROK.</span><h2>Resztę zrobimy razem.</h2><Link className="button lime" href="/karnety">Zaczynam dzisiaj <ArrowUpRight size={20}/></Link></section>}
     </main>
-    <footer className="footer section-width"><Link className="logo" href="/"><Dumbbell/><span>fitzone.</span></Link><p>Twój ruch. Twoje miejsce.</p><Link href="/kontakt" className="text-link footer-contact">Kontakt i FAQ <ArrowUpRight size={15}/></Link><span>© {new Date().getFullYear()} FitZone · Projekt edukacyjny</span></footer>
+    <footer className="footer section-width"><Link className="logo" href="/"><Dumbbell/><span>fitzone.</span></Link><p>Twój ruch. Twoje miejsce.</p><Link href="/kontakt" className="text-link footer-contact">Kontakt i FAQ <ArrowUpRight size={15}/></Link><MotionToggle/><span>© {new Date().getFullYear()} FitZone · Projekt edukacyjny</span></footer>
     {notice && <div className={`toast ${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}>{notice.type === 'error' ? <AlertCircle size={22}/> : <CheckCircle2 size={22}/>}<span>{notice.text}</span><button onClick={() => setNotice(null)} className="icon-button" aria-label="Zamknij komunikat"><X size={18}/></button></div>}
     {selectedClass && <ClassDetails gymClass={selectedClass} onClose={() => setSelectedClass(null)}/>}
     {auth && <AuthModal mode={auth} setMode={setAuth} onClose={() => { setAuth(null); setPending(null); }} onSuccess={authenticated}/>}
@@ -257,5 +259,5 @@ function AuthModal({ mode, setMode, onClose, onSuccess }) {
   return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && !submitting) onClose(); }} onKeyDown={handleKeys}><div className="auth-modal" ref={box} role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close icon-button" disabled={submitting} onClick={onClose} aria-label="Zamknij"><X/></button><Dumbbell className="auth-brand" size={36}/><div className="eyebrow muted">TWOJA FORMA ZACZYNA SIĘ TUTAJ</div><h2 id="auth-title">{register ? 'Dołącz do ekipy.' : 'Dobrze Cię widzieć.'}</h2><p>{register ? 'Załóż konto, wybierz karnet i ruszaj na trening.' : 'Zaloguj się i zaplanuj kolejny trening.'}</p><form onSubmit={submit}>{register && <label>Imię<input name="name" autoComplete="given-name" maxLength={100} required placeholder="Jak masz na imię?"/></label>}<label>E-mail<input name="email" type="email" autoComplete="email" maxLength={150} required placeholder="twoj@email.pl"/></label><label>Hasło<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 10 : undefined} maxLength={128} required placeholder={register ? 'Co najmniej 10 znaków' : 'Twoje hasło'}/></label>{register && <small className="muted">Hasło nie może być popularne ani składać się wyłącznie z cyfr.</small>}{error && <div className="form-error" role="alert">{error}</div>}<button className="button lime" disabled={submitting}>{submitting ? <LoaderCircle className="spin" size={20}/> : <>{register ? 'Utwórz konto' : 'Zaloguj się'}<ArrowUpRight size={18}/></>}</button></form><div className="auth-switch">{register ? 'Masz już konto?' : 'Pierwszy raz w FitZone?'} <button disabled={submitting} onClick={() => setMode(register ? 'login' : 'register')}>{register ? 'Zaloguj się' : 'Załóż konto'}</button></div></div></div>;
 }
 
-createRoot(document.getElementById('root')).render(<NavigationProvider><App/></NavigationProvider>);
+createRoot(document.getElementById('root')).render(<NavigationProvider><AtmosphereProvider><App/></AtmosphereProvider></NavigationProvider>);
 
