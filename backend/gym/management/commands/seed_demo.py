@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.db import transaction
 from gym.models import Location, Plan, GymClass, Trainer, ConsultationSlot, Reward
 from gym.demo_data import TRAINERS, WEEK
+from gym.class_descriptions import DESCRIPTIONS
 
 class Command(BaseCommand):
     help = 'Dodaje przykładową ofertę i grafik na 14 dni. Nie tworzy kont ani płatności.'
@@ -28,6 +29,8 @@ class Command(BaseCommand):
         ]:
             Reward.objects.get_or_create(code=code, defaults={'name': name, 'cost': cost, 'stock': stock, 'description': description})
         clubs = [center, mokotow]
+        for name, description in DESCRIPTIONS.items():
+            GymClass.objects.filter(name=name, description='').update(description=description)
         trainers = []
         for profile in TRAINERS:
             data = profile.copy()
@@ -44,7 +47,7 @@ class Command(BaseCommand):
                 start = timezone.make_aware(datetime.combine(day, time(hour, minute)))
                 key = f'weekly-v2:{day}:{index}'
                 if GymClass.objects.filter(demo_key=key).exists(): continue
-                values = dict(name=name, category=category, trainer=TRAINERS[coach]['name'],
+                values = dict(name=name, description=DESCRIPTIONS[name], category=category, trainer=TRAINERS[coach]['name'],
                               starts_at=start, duration=duration, location=clubs[club], capacity=16)
                 # Upgrade only the exact, unreserved legacy demo row. Bookings and custom classes stay intact.
                 old_name, old_hour, old_minute, old_club, old_trainer = legacy[index]

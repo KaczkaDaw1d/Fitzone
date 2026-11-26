@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Location, Plan, GymClass, Booking, Order, Membership, Trainer, ConsultationSlot, Consultation
+from .class_descriptions import class_description
 
 class LocationSerializer(serializers.ModelSerializer):
     class Meta:
@@ -12,6 +13,8 @@ class PlanSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'description', 'price', 'days', 'featured', 'points_per_visit']
 
 class ClassSerializer(serializers.ModelSerializer):
+    description = serializers.SerializerMethodField()
+    def get_description(self, obj): return class_description(obj)
     location = LocationSerializer(read_only=True)
     available = serializers.SerializerMethodField()
     booked = serializers.SerializerMethodField()
@@ -20,7 +23,7 @@ class ClassSerializer(serializers.ModelSerializer):
         return obj.id in self.context.get('booked_ids', set())
     class Meta:
         model = GymClass
-        fields = ['id', 'name', 'category', 'trainer', 'location', 'starts_at', 'duration', 'capacity', 'available', 'booked']
+        fields = ['id', 'name', 'description', 'category', 'trainer', 'location', 'starts_at', 'duration', 'capacity', 'available', 'booked']
 
 class BookingSerializer(serializers.ModelSerializer):
     gym_class = ClassSerializer(read_only=True)

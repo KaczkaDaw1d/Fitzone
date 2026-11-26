@@ -22,6 +22,7 @@ class Plan(models.Model):
     def __str__(self): return self.name
 
 class GymClass(models.Model):
+    description = models.TextField(blank=True, default='')
     demo_key = models.CharField(max_length=80, unique=True, null=True, blank=True, editable=False)
     name = models.CharField(max_length=100)
     category = models.CharField(max_length=50)

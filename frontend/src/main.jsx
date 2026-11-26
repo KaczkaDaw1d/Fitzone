@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, ArrowRight, Check, MapPin, Clock3, CalendarDays, UserRound, X, Menu, Dumbbell, MoveUpRight, LogOut, LoaderCircle, AlertCircle, CheckCircle2, Sun, Moon } from 'lucide-react';
 import './style.css';
 import AccountSettings from './AccountSettings';
+import ClassDetails from './ClassDetails';
 import { AccountAvatar } from './AvatarEditor';
 import LoyaltyPanel from './LoyaltyPanel';
 import TrainersPage, { ConsultationsList } from './TrainersPage';
@@ -29,6 +30,7 @@ function App() {
   const isHome = path === '/';
   const isAccount = ['/konto', '/konto/ustawienia', '/konto/nagrody'].includes(path);
   const [catalog, setCatalog] = useState(null);
+  const [selectedClass, setSelectedClass] = useState(null);
   const [account, setAccount] = useState({ user: null });
   const [loadError, setLoadError] = useState('');
   const [auth, setAuth] = useState(null);
@@ -49,6 +51,7 @@ function App() {
     const titles = { '/': 'Twój ruch. Twoje miejsce.', '/grafik': 'Grafik zajęć', '/karnety': 'Karnety', '/kluby': 'Nasze kluby', '/trenerzy': 'Trenerzy i konsultacje', '/konto': 'Moje konto', '/konto/ustawienia': 'Dane i bezpieczeństwo', '/konto/nagrody': 'Punkty i nagrody' };
     document.title = `${titles[path] || 'Nie znaleziono strony'} | FitZone`;
     setMobile(false);
+    setSelectedClass(null);
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [path]);
@@ -194,7 +197,7 @@ function App() {
           <div className="schedule-tools"><div className="days" aria-label="Dzień zajęć">{days.slice(0, 7).map(d => <button key={d} onClick={() => setDay(d)} className={day === d ? 'day selected' : 'day'} aria-pressed={day === d}><span>{date(d + 'T12:00:00', { weekday: 'short', day: undefined, month: undefined })}</span><strong>{date(d + 'T12:00:00', { day: '2-digit', month: undefined })}</strong></button>)}</div>
             <div className="filters"><label><span>Klub</span><select value={location} onChange={e => setLocation(e.target.value)}><option value="all">Wszystkie kluby</option>{catalog?.locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label><label><span>Rodzaj zajęć</span><select value={category} onChange={e => setCategory(e.target.value)}><option value="all">Wszystkie zajęcia</option>{[...new Set(catalog?.classes.map(c => c.category))].map(c => <option key={c}>{c}</option>)}</select></label></div>
           </div>
-          <div className="schedule-list">{visibleClasses.map((c, i) => <article className="class-row" key={c.id}><div className="class-time"><strong>{hour(c.starts_at)}</strong><span>{c.duration} min</span></div><div className={`class-mark mark-${i % 3}`}><Dumbbell size={22}/></div><div className="class-name"><span className="category">{c.category}</span><h3>{c.name}</h3><span className="mobile-location">{c.location.name}</span></div><div className="class-details"><span>{c.trainer}</span><small><MapPin size={13}/>{c.location.name}</small></div><span className={c.available ? 'spots' : 'spots full'}><i/>{c.available ? `${c.available} wolnych miejsc` : 'Brak miejsc'}</span><button className={c.booked ? 'button booked' : 'button outline'} disabled={!!busy || c.booked || !c.available} onClick={() => book(c)}>{busy === `class-${c.id}` ? <LoaderCircle className="spin" size={17}/> : c.booked ? <><Check size={16}/> Zapisano</> : <>Zapisz się <ArrowUpRight size={16}/></>}</button></article>)}{catalog && !visibleClasses.length && <div className="empty">Brak zajęć dla wybranych filtrów. Sprawdź inny dzień lub klub.</div>}</div>
+          <div className="schedule-list">{visibleClasses.map((c, i) => <article className="class-row" key={c.id}><div className="class-time"><strong>{hour(c.starts_at)}</strong><span>{c.duration} min</span></div><div className={`class-mark mark-${i % 3}`}><Dumbbell size={22}/></div><div className="class-name"><span className="category">{c.category}</span><h3><button type="button" className="class-description-trigger" aria-haspopup="dialog" aria-label={`Opis zajęć: ${c.name}`} onClick={() => setSelectedClass(c)}>{c.name}<span>Zobacz opis <ArrowUpRight size={12}/></span></button></h3><span className="mobile-location">{c.location.name}</span></div><div className="class-details"><span>{c.trainer}</span><small><MapPin size={13}/>{c.location.name}</small></div><span className={c.available ? 'spots' : 'spots full'}><i/>{c.available ? `${c.available} wolnych miejsc` : 'Brak miejsc'}</span><button className={c.booked ? 'button booked' : 'button outline'} disabled={!!busy || c.booked || !c.available} onClick={() => book(c)}>{busy === `class-${c.id}` ? <LoaderCircle className="spin" size={17}/> : c.booked ? <><Check size={16}/> Zapisano</> : <>Zapisz się <ArrowUpRight size={16}/></>}</button></article>)}{catalog && !visibleClasses.length && <div className="empty">Brak zajęć dla wybranych filtrów. Sprawdź inny dzień lub klub.</div>}</div>
           <p className="schedule-note"><CalendarDays size={15}/>{day ? date(day + 'T12:00:00', { year: 'numeric' }) : 'Grafik pojawi się wkrótce'} <span>·</span> Zapisy z aktywnym karnetem <span>·</span> Godziny lokalne: Warszawa</p>
         </>}
       </section>}
@@ -223,6 +226,7 @@ function App() {
     </main>
     <footer className="footer section-width"><Link className="logo" href="/"><Dumbbell/><span>fitzone.</span></Link><p>Twój ruch. Twoje miejsce.</p><span>© {new Date().getFullYear()} FitZone · Projekt edukacyjny</span></footer>
     {notice && <div className={`toast ${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}>{notice.type === 'error' ? <AlertCircle size={22}/> : <CheckCircle2 size={22}/>}<span>{notice.text}</span><button onClick={() => setNotice(null)} className="icon-button" aria-label="Zamknij komunikat"><X size={18}/></button></div>}
+    {selectedClass && <ClassDetails gymClass={selectedClass} onClose={() => setSelectedClass(null)}/>}
     {auth && <AuthModal mode={auth} setMode={setAuth} onClose={() => { setAuth(null); setPending(null); }} onSuccess={authenticated}/>}
   </>;
 }
