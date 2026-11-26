@@ -13,6 +13,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('gym.urls')),
     path('', frontend),
-    re_path(r'^(?:grafik|karnety|kluby|trenerzy|konto(?:/(?:ustawienia|nagrody))?)/?$', frontend),
+    re_path(r'^(?:grafik|karnety|kluby|trenerzy|kontakt|konto(?:/(?:ustawienia|nagrody))?)/?$', frontend),
 ]
 
