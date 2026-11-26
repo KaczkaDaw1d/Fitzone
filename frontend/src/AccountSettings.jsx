@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { CheckCircle2, LoaderCircle, LockKeyhole, UserRound } from 'lucide-react';
+import AvatarEditor from './AvatarEditor';
 
-export default function AccountSettings({ user, onPasswordChange }) {
+export default function AccountSettings({ user, onPasswordChange, avatarUrl, api, onAvatarChanged }) {
   const [submitting, setSubmitting] = useState(false);
   const [showPasswords, setShowPasswords] = useState(false);
   const [error, setError] = useState('');
@@ -41,6 +42,7 @@ export default function AccountSettings({ user, onPasswordChange }) {
     <section className="settings-card" aria-labelledby="profile-title">
       <div className="settings-title"><UserRound size={21}/><h3 id="profile-title">Dane konta</h3></div>
       <p className="settings-intro">Twoje dane podane podczas rejestracji.</p>
+      <AvatarEditor user={user} avatarUrl={avatarUrl} api={api} onChanged={onAvatarChanged}/>
       <dl className="profile-details">
         <div><dt>Imię</dt><dd>{user.name}</dd></div>
         <div><dt>Adres e-mail</dt><dd>{user.email}</dd></div>

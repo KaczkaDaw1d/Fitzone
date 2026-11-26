@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, ArrowRight, Check, MapPin, Clock3, CalendarDays, UserRound, X, Menu, Dumbbell, MoveUpRight, LogOut, LoaderCircle, AlertCircle, CheckCircle2, Sun, Moon } from 'lucide-react';
 import './style.css';
 import AccountSettings from './AccountSettings';
+import { AccountAvatar } from './AvatarEditor';
+import LoyaltyPanel from './LoyaltyPanel';
 import TrainersPage, { ConsultationsList } from './TrainersPage';
 import { Link, NavigationProvider, useNavigation } from './navigation';
 
@@ -13,9 +15,10 @@ const hour = value => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsa
 const csrfToken = () => document.cookie.split('; ').find(c => c.startsWith('csrftoken='))?.split('=')[1] || '';
 
 async function api(path, { method = 'GET', body } = {}) {
+  const multipart = body instanceof FormData;
   const res = await fetch(`/api/${path}`, { method, credentials: 'same-origin', headers: {
-    'Content-Type': 'application/json', ...(method !== 'GET' ? { 'X-CSRFToken': csrfToken() } : {}),
-  }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    ...(!multipart ? { 'Content-Type': 'application/json' } : {}), ...(method !== 'GET' ? { 'X-CSRFToken': csrfToken() } : {}),
+  }, ...(body ? { body: multipart ? body : JSON.stringify(body) } : {}) });
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.detail || (data ? Object.values(data).flat().join(' ') : 'Nie udało się połączyć. Spróbuj ponownie.'));
   return data;
@@ -24,7 +27,7 @@ async function api(path, { method = 'GET', body } = {}) {
 function App() {
   const { path, navigate } = useNavigation();
   const isHome = path === '/';
-  const isAccount = path === '/konto' || path === '/konto/ustawienia';
+  const isAccount = ['/konto', '/konto/ustawienia', '/konto/nagrody'].includes(path);
   const [catalog, setCatalog] = useState(null);
   const [account, setAccount] = useState({ user: null });
   const [loadError, setLoadError] = useState('');
@@ -37,13 +40,13 @@ function App() {
   const [mobile, setMobile] = useState(false);
   const [pending, setPending] = useState(null);
   const [paymentOrder, setPaymentOrder] = useState(null);
-  const accountTab = path === '/konto/ustawienia' ? 'settings' : 'overview';
+  const accountTab = path === '/konto/ustawienia' ? 'settings' : path === '/konto/nagrody' ? 'loyalty' : 'overview';
   const [accountReady, setAccountReady] = useState(false);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const authOpener = useRef(null);
   const user = account.user;
   useEffect(() => {
-    const titles = { '/': 'Twój ruch. Twoje miejsce.', '/grafik': 'Grafik zajęć', '/karnety': 'Karnety', '/kluby': 'Nasze kluby', '/trenerzy': 'Trenerzy i konsultacje', '/konto': 'Moje konto', '/konto/ustawienia': 'Dane i bezpieczeństwo' };
+    const titles = { '/': 'Twój ruch. Twoje miejsce.', '/grafik': 'Grafik zajęć', '/karnety': 'Karnety', '/kluby': 'Nasze kluby', '/trenerzy': 'Trenerzy i konsultacje', '/konto': 'Moje konto', '/konto/ustawienia': 'Dane i bezpieczeństwo', '/konto/nagrody': 'Punkty i nagrody' };
     document.title = `${titles[path] || 'Nie znaleziono strony'} | FitZone`;
     setMobile(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -154,7 +157,7 @@ function App() {
     <header className="header"><Link className="logo" href="/" aria-label="FitZone — strona główna"><Dumbbell strokeWidth={2.8}/><span>fitzone<span className="logo-dot">.</span></span></Link>
       <nav className={mobile ? 'nav open' : 'nav'} aria-label="Menu główne">
         <Link href="/grafik" onClick={() => setMobile(false)}>Grafik zajęć</Link><Link href="/karnety" onClick={() => setMobile(false)}>Karnety</Link><Link href="/kluby" onClick={() => setMobile(false)}>Nasze kluby</Link><Link href="/trenerzy" onClick={() => setMobile(false)}>Trenerzy</Link>
-        {user ? <Link className="account-button" href="/konto" onClick={() => setMobile(false)}><UserRound size={17}/>Moje konto</Link> : <button className="account-button" onClick={() => openAuth()}><UserRound size={17}/> Zaloguj się</button>}
+        {user ? <Link className="account-button" href="/konto" onClick={() => setMobile(false)}><AccountAvatar url={account.avatar_url} name={user.name}/>Moje konto</Link> : <button className="account-button" onClick={() => openAuth()}><UserRound size={17}/> Zaloguj się</button>}
         <Link className="button small lime" href="/karnety" onClick={() => setMobile(false)}>Dołącz do nas <ArrowUpRight size={17}/></Link>
       </nav>
       <div className="header-tools">
@@ -197,23 +200,25 @@ function App() {
       </section>}
 
       {!catalog && !loadError && ['/karnety', '/kluby'].includes(path) && <div className="section-width loading" role="status"><LoaderCircle className="spin"/> Ładujemy ofertę…</div>}
-      {path === '/karnety' && <section id="karnety" className="plans-section"><div className="section section-width"><div className="section-heading"><div><div className="eyebrow muted">02 / ZAINWESTUJ W SIEBIE</div><h1>Mały krok. Duża zmiana<span>.</span></h1></div><p>Proste zasady, pełen dostęp.<br/>Wybierz tempo dla siebie.</p></div><div className="plans">{catalog?.plans.map(p => <article className={p.featured ? 'plan featured' : 'plan'} key={p.id}>{p.featured && <div className="plan-ribbon">TWÓJ CODZIENNY DOŁADUNEK <span>↗</span></div>}<span className="plan-duration">{p.days === 1 ? 'WEJŚCIE JEDNORAZOWE' : `${p.days} DNI DLA SIEBIE`}</span><h3>{p.name}</h3><p>{p.description}</p><div className="price">{money(p.price)}<small>/ {p.days === 1 ? 'dzień' : `${p.days} dni`}</small></div><div className="plan-divider"/><ul>{['Dostęp do obu klubów', 'Strefa siłowa i cardio', 'Zajęcia grupowe w cenie', 'Rezerwacje online'].map(f => <li key={f}><Check size={16}/>{f}</li>)}</ul><button className={p.featured ? 'button dark' : 'button outline'} onClick={() => buy(p)} disabled={!!busy}>{busy === `plan-${p.id}` ? <LoaderCircle className="spin" size={18}/> : <>Wybieram ten karnet <ArrowUpRight size={18}/></>}</button></article>)}</div><p className="payment-note">Projekt demonstracyjny · płatności Stripe w trybie testowym · bez pobierania prawdziwych pieniędzy{catalog && !catalog.payments_enabled && <span>Integracja wymaga jeszcze podłączenia kluczy Stripe.</span>}</p></div></section>}
+      {path === '/karnety' && <section id="karnety" className="plans-section"><div className="section section-width"><div className="section-heading"><div><div className="eyebrow muted">02 / ZAINWESTUJ W SIEBIE</div><h1>Mały krok. Duża zmiana<span>.</span></h1></div><p>Proste zasady, pełen dostęp.<br/>Wybierz tempo dla siebie.</p></div><div className="plans">{catalog?.plans.map(p => <article className={p.featured ? 'plan featured' : 'plan'} key={p.id}>{p.featured && <div className="plan-ribbon">TWÓJ CODZIENNY DOŁADUNEK <span>↗</span></div>}<span className="plan-duration">{p.days === 1 ? 'WEJŚCIE JEDNORAZOWE' : `${p.days} DNI DLA SIEBIE`}</span><h3>{p.name}</h3><p>{p.description}</p><div className="price">{money(p.price)}<small>/ {p.days === 1 ? 'dzień' : `${p.days} dni`}</small></div><div className="plan-divider"/><ul>{['Dostęp do obu klubów', 'Strefa siłowa i cardio', 'Zajęcia grupowe w cenie', `${p.points_per_visit} pkt za potwierdzone wejście`].map(f => <li key={f}><Check size={16}/>{f}</li>)}</ul><button className={p.featured ? 'button dark' : 'button outline'} onClick={() => buy(p)} disabled={!!busy}>{busy === `plan-${p.id}` ? <LoaderCircle className="spin" size={18}/> : <>Wybieram ten karnet <ArrowUpRight size={18}/></>}</button></article>)}</div><p className="payment-note">Projekt demonstracyjny · płatności Stripe w trybie testowym · bez pobierania prawdziwych pieniędzy{catalog && !catalog.payments_enabled && <span>Integracja wymaga jeszcze podłączenia kluczy Stripe.</span>}</p></div></section>}
 
       {path === '/kluby' && <section id="kluby" className="section section-width"><div className="section-heading"><div><div className="eyebrow muted">03 / BLIŻEJ, NIŻ MYŚLISZ</div><h1>Twoja energia ma swój adres<span>.</span></h1></div><p>Dwa miejsca. Ta sama dobra atmosfera.<br/>Trenuj tam, gdzie Ci wygodnie.</p></div><div className="locations">{catalog?.locations.map((l, i) => <article className="location" key={l.id}><div className={`location-visual visual-${i}`} aria-hidden="true"><div className="map-grid"/><span className="map-road road-one"/><span className="map-road road-two"/><div className="map-pin"><MapPin size={26}/></div><span className="map-coordinate">{i === 0 ? 'CENTRUM' : 'MOKOTÓW'}</span><span className="club-number">0{i + 1}</span></div><div className="location-body"><h3>{l.name}</h3><p><MapPin size={16}/>{l.address}</p><p><Clock3 size={16}/>{l.hours}</p><a href={l.maps_url} className="text-link">Wyznacz trasę <ArrowUpRight size={17}/></a></div></article>)}</div><p className="demo-note">FitZone to fikcyjna sieć siłowni stworzona na potrzeby projektu. Adresy służą demonstracji.</p></section>}
 
       {path === '/trenerzy' && <TrainersPage api={api} user={user} openAuth={openAuth} onBooked={refresh}/>}
-      {isAccount && user && <section id="konto" className="section section-width account-section"><div className="section-heading"><div><div className="eyebrow muted">TWÓJ PANEL</div><h1>Cześć, {user.name}<span>.</span></h1></div><div className="account-actions"><button className="button outline" disabled={!!busy} onClick={() => perform('refresh', refresh)}>Odśwież status</button><button className="text-link" disabled={!!busy} onClick={() => perform('logout', async () => { await api('auth/logout/', { method: 'POST' }); await refresh(); navigate('/'); })}><LogOut size={17}/>Wyloguj</button></div></div>
+      {isAccount && user && <section id="konto" className="section section-width account-section"><div className="section-heading"><div><div className="eyebrow muted">TWÓJ PANEL</div><div className="account-greeting"><AccountAvatar url={account.avatar_url} name={user.name} large/><h1>Cześć, {user.name}<span>.</span></h1></div></div><div className="account-actions"><button className="button outline" disabled={!!busy} onClick={() => perform('refresh', refresh)}>Odśwież status</button><button className="text-link" disabled={!!busy} onClick={() => perform('logout', async () => { await api('auth/logout/', { method: 'POST' }); await refresh(); navigate('/'); })}><LogOut size={17}/>Wyloguj</button></div></div>
         <nav className="account-tabs" aria-label="Sekcje konta">
           <button type="button" aria-pressed={accountTab === 'overview'} aria-controls="account-overview" onClick={() => navigate('/konto')}>Karnet i rezerwacje</button>
-          <button type="button" aria-pressed={accountTab === 'settings'} aria-controls="account-settings" onClick={() => navigate('/konto/ustawienia')}>Dane i bezpieczeństwo</button>
+          <button type="button" aria-pressed={accountTab === 'loyalty'} aria-controls="account-loyalty" onClick={() => navigate('/konto/nagrody')}>Punkty i nagrody</button>
+          <button type="button" aria-pressed={accountTab === 'settings'} aria-controls="account-settings" onClick={() => navigate('/konto/ustawienia')}>Dane, awatar i hasło</button>
         </nav>
         <div id="account-settings" hidden={accountTab !== 'settings'}>
-          {accountTab === 'settings' && <AccountSettings key={user.id} user={user} onPasswordChange={data => api('auth/password/', { method: 'POST', body: data })}/>}
+          {accountTab === 'settings' && <AccountSettings key={user.id} user={user} avatarUrl={account.avatar_url} api={api} onAvatarChanged={url => setAccount(current => current.user?.id === user.id ? { ...current, avatar_url: url } : current)} onPasswordChange={data => api('auth/password/', { method: 'POST', body: data })}/>}
         </div>
+        <div id="account-loyalty" hidden={accountTab !== 'loyalty'}>{accountTab === 'loyalty' && <LoyaltyPanel api={api} locations={catalog?.locations} plans={catalog?.plans}/>}</div>
         <div id="account-overview" hidden={accountTab !== 'overview'}><div className="account-grid"><div className="membership-card"><span className="eyebrow">TWÓJ KARNET</span><h3>{active?.plan_name || 'Czas na pierwszy krok'}</h3>{active ? <><span className="member-status"><i/> AKTYWNY</span><p>Ważny do {date(active.ends_at, { year: 'numeric' })}, {hour(active.ends_at)}</p></> : <><p>Wybierz karnet i zyskaj dostęp do zajęć.</p><Link className="button lime" href="/karnety">Zobacz karnety <ArrowUpRight size={17}/></Link></>}{account.memberships?.filter(m => new Date(m.starts_at) > new Date()).map(m => <p key={m.id}>Kolejny: {m.plan_name}, od {date(m.starts_at)} do {date(m.ends_at)}</p>)}</div><div className="account-box"><h3>Twoje rezerwacje</h3>{account.bookings?.length ? account.bookings.map(b => <div className="booking-item" key={b.id}><div><strong>{b.gym_class.name}</strong><span>{date(b.gym_class.starts_at)} · {hour(b.gym_class.starts_at)}</span><small>{b.gym_class.location.name}</small></div><button className="text-link" disabled={!!busy} onClick={() => perform(`cancel-${b.id}`, async () => { await api(`bookings/${b.id}/`, { method: 'DELETE' }); await refresh(); setNotice({ type: 'success', text: 'Rezerwacja anulowana.' }); })}>Anuluj</button></div>) : <p className="muted">Nie masz jeszcze rezerwacji. Znajdź coś dla siebie w grafiku.</p>}</div></div><ConsultationsList consultations={account.consultations} busy={!!busy} onCancel={item => perform(`consultation-${item.id}`, async () => { await api(`consultations/${item.id}/`, { method: 'DELETE' }); await refresh(); setNotice({ type: 'success', text: 'Konsultacja anulowana. Termin jest ponownie dostępny.' }); })}/><div className="order-history"><h3>Historia zakupów</h3>{account.orders?.length ? <div className="table-scroll"><table><thead><tr><th>Karnet</th><th>Data</th><th>Kwota</th><th>Status</th></tr></thead><tbody>{account.orders.map(o => <tr key={o.id}><td>{o.plan_name}</td><td>{date(o.created_at, { year: 'numeric' })}</td><td>{money(o.amount)}</td><td><span className={`order-status ${o.status}`}>{({ paid: 'Opłacone', pending: 'Oczekuje na płatność', failed: 'Nieudane' })[o.status]}</span></td></tr>)}</tbody></table></div> : <p className="muted">Twoje zakupy pojawią się tutaj.</p>}</div>{user.is_staff && <a className="text-link" href="/admin/">Otwórz panel administratora <ArrowUpRight size={16}/></a>}</div></section>}
 
       {isAccount && !user && <section className="section section-width account-entry"><div className="eyebrow muted">TWÓJ PANEL</div><h1>Twoje miejsce w FitZone<span>.</span></h1>{!accountReady ? <p className="loading">{loadError ? 'Spróbuj ponownie pobrać dane konta.' : 'Sprawdzamy Twoje konto…'}</p> : <><p>Zaloguj się, aby zobaczyć swój karnet, rezerwacje i dane konta.</p><button className="button lime" onClick={() => openAuth()}>Zaloguj się <ArrowUpRight size={18}/></button><button className="text-link" onClick={() => { openAuth(); setAuth('register'); }}>Nie masz konta? Zarejestruj się</button></>}</section>}
-      {!['/', '/grafik', '/karnety', '/kluby', '/trenerzy', '/konto', '/konto/ustawienia'].includes(path) && <section className="section section-width account-entry"><h1>Nie znaleziono strony.</h1><Link href="/" className="button lime">Wróć na stronę główną</Link></section>}
+      {!['/', '/grafik', '/karnety', '/kluby', '/trenerzy', '/konto', '/konto/ustawienia', '/konto/nagrody'].includes(path) && <section className="section section-width account-entry"><h1>Nie znaleziono strony.</h1><Link href="/" className="button lime">Wróć na stronę główną</Link></section>}
       {isHome && <section className="closing section-width"><span>NAJTRUDNIEJSZY JEST PIERWSZY KROK.</span><h2>Resztę zrobimy razem.</h2><Link className="button lime" href="/karnety">Zaczynam dzisiaj <ArrowUpRight size={20}/></Link></section>}
     </main>
     <footer className="footer section-width"><Link className="logo" href="/"><Dumbbell/><span>fitzone.</span></Link><p>Twój ruch. Twoje miejsce.</p><span>© {new Date().getFullYear()} FitZone · Projekt edukacyjny</span></footer>

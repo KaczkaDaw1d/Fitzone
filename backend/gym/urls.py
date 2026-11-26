@@ -1,7 +1,13 @@
 from django.urls import path
 from . import views
 from .consultations import TrainersView, ReserveConsultationView, CancelConsultationView
+from .avatars import AvatarView
+from .loyalty import LoyaltyView, RequestVisitView, RedeemRewardView
 urlpatterns = [
+    path('account/avatar/', AvatarView.as_view()),
+    path('loyalty/', LoyaltyView.as_view()),
+    path('loyalty/visits/', RequestVisitView.as_view()),
+    path('loyalty/rewards/<int:reward_id>/redeem/', RedeemRewardView.as_view()),
     path('trainers/', TrainersView.as_view()),
     path('consultation-slots/<int:slot_id>/reserve/', ReserveConsultationView.as_view()),
     path('consultations/<int:consultation_id>/', CancelConsultationView.as_view()),

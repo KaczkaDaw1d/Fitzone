@@ -223,3 +223,30 @@ Migracja `0002` dodaje modele `Trainer`, `ConsultationSlot`, `Consultation` oraz
 - Ali Alcántara: https://www.pexels.com/photo/portrait-of-man-in-gym-14591530/
 - Licencja: https://www.pexels.com/license/
 
+
+## Awatary i program lojalnościowy
+
+W **Moje konto → Dane, awatar i hasło** klient może przesłać lub usunąć własne zdjęcie. Backend sprawdza zawartość JPG/PNG/WebP, rozmiar do 3 MB i 16 megapikseli, odrzuca animacje oraz zapisuje wyłącznie miniaturę 256×256 WebP bez metadanych. Miniatura (do 64 KB) jest przechowywana w `MemberProfile` w PostgreSQL, więc przetrwa restart aplikacji na Vercel i nie wymaga osobnego magazynu plików. Obraz jest dostępny tylko w sesji właściciela; nie trafia do katalogu plików publicznych ani do repozytorium.
+
+W **Moje konto → Punkty i nagrody** klient zgłasza dzisiejsze wejście do wybranego klubu. Potrzebny jest opłacony karnet aktywny w chwili zgłoszenia. Zgłoszenie czeka na potwierdzenie recepcji i samo nie daje punktów. Punktowane jest maksymalnie jedno wejście w dniu kalendarzowym w strefie Europe/Warsaw, łącznie we wszystkich klubach.
+
+Początkowa punktacja: wejście jednorazowe **5 pkt**, karnet 30-dniowy **10 pkt**, karnet 90-dniowy **20 pkt** za potwierdzone wejście. Stawkę ustawia się w `Plan`, a zakup zapisuje jej kopię w `Order`; późniejsza edycja planu nie zmienia zakupionych warunków. Kupiony na przyszłość karnet nie podwyższa stawki bieżącego karnetu. Migracja uzupełnia stawki również w dotychczasowych zamówieniach. Historia wcześniejszych rezerwacji zajęć nie jest automatycznie zamieniana w wejścia ani punkty.
+
+Nagrody demonstracyjne: napój 100 pkt, bidon 200 pkt, ręcznik 400 pkt, trening personalny 30 min 700 pkt. Katalog, koszty i liczbę sztuk zmienia administrator. Wymiana od razu odejmuje punkty i tworzy kod odbioru w panelu klienta. Punkty nie wygasają i nie są wymienialne na gotówkę. Ponowienie tego samego żądania wymiany z tym samym `request_id` nie odejmuje punktów ponownie.
+
+### Obsługa przez recepcję
+
+Pracownik potrzebuje aktywnego konta `is_staff` i odpowiednich uprawnień Django. Administrator może przyznać pracownikowi podgląd i zmianę `Visit` oraz `RewardRedemption`; nie jest potrzebne przyznawanie roli superadministratora.
+
+1. Wejdź do `/admin/gym/visit/` (**Wejścia**), wybierz zgłoszenie, sprawdź obecność klienta i użyj akcji **Potwierdź wejścia i nalicz punkty**. Można też odrzucić nieprawidłowe zgłoszenie. Ponowne zatwierdzenie nie naliczy punktów drugi raz.
+2. Po zgłoszeniu odbioru nagrody wyszukaj pełny kod w `/admin/gym/rewardredemption/` (**Odbiory nagród**), sprawdź klienta i status, wydaj nagrodę oraz użyj **Potwierdź wydanie nagrody w recepcji**. Kod można zrealizować raz.
+3. Salda i historię punktów można przeglądać, ale nie edytować ręcznie. Ruch punktów zawsze pozostawia wpis w `LoyaltyEntry`.
+
+Endpointy wymagające sesji klienta (operacje zapisu również CSRF):
+- `GET /api/loyalty/` — własne saldo, wejścia, operacje, nagrody i kody odbioru.
+- `POST /api/loyalty/visits/` z `location_id` — zgłoszenie wejścia do potwierdzenia.
+- `POST /api/loyalty/rewards/:id/redeem/` z UUID `request_id` — wymiana punktów.
+- `GET`, `PUT` (multipart z polem `avatar`), `DELETE /api/account/avatar/` — własny awatar; adres aktualnej wersji zwraca `/api/me/`.
+
+Zatwierdzanie i wymiany używają transakcji oraz blokad PostgreSQL. Testy CI sprawdzają równoczesne zgłoszenia wejścia, ponowne zatwierdzenie, podwójne wydanie punktów, ostatnią sztukę nagrody, ponawianie wymiany, CSRF, własność danych i walidację zdjęć.
+

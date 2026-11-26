@@ -10,7 +10,7 @@ class FrontendNavigationTests(SimpleTestCase):
             frontend = Path(directory)
             (frontend / 'index.html').write_text('<div id="root">FitZone</div>', encoding='utf-8')
             with override_settings(FRONTEND_DIST=frontend):
-                for route in ['', 'grafik', 'karnety', 'kluby', 'trenerzy', 'konto', 'konto/ustawienia']:
+                for route in ['', 'grafik', 'karnety', 'kluby', 'trenerzy', 'konto', 'konto/ustawienia', 'konto/nagrody']:
                     for suffix in ([''] if not route else ['', '/']):
                         with self.subTest(route=route, suffix=suffix):
                             response = self.client.get('/' + route + suffix)

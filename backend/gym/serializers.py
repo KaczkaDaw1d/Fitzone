@@ -9,7 +9,7 @@ class LocationSerializer(serializers.ModelSerializer):
 class PlanSerializer(serializers.ModelSerializer):
     class Meta:
         model = Plan
-        fields = ['id', 'name', 'description', 'price', 'days', 'featured']
+        fields = ['id', 'name', 'description', 'price', 'days', 'featured', 'points_per_visit']
 
 class ClassSerializer(serializers.ModelSerializer):
     location = LocationSerializer(read_only=True)
@@ -31,13 +31,14 @@ class BookingSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
-        fields = ['id', 'plan_name', 'amount', 'currency', 'status', 'created_at']
+        fields = ['id', 'plan_name', 'amount', 'currency', 'status', 'created_at', 'points_per_visit']
 
 class MembershipSerializer(serializers.ModelSerializer):
     plan_name = serializers.CharField(source='order.plan_name')
+    points_per_visit = serializers.IntegerField(source='order.points_per_visit')
     class Meta:
         model = Membership
-        fields = ['id', 'plan_name', 'starts_at', 'ends_at']
+        fields = ['id', 'plan_name', 'starts_at', 'ends_at', 'points_per_visit']
 
 
 class TrainerSerializer(serializers.ModelSerializer):

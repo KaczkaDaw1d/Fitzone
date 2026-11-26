@@ -25,7 +25,7 @@ class MembershipAdmin(admin.ModelAdmin):
     def has_add_permission(self, request): return False
     def has_delete_permission(self, request, obj=None): return False
 
-admin.site.register([Location, Plan, Booking])
+admin.site.register([Location, Booking])
 
 @admin.register(Trainer)
 class TrainerAdmin(admin.ModelAdmin):
@@ -44,4 +44,7 @@ class ConsultationAdmin(admin.ModelAdmin):
     list_display = ['user', 'slot', 'created_at']
     readonly_fields = ['user', 'slot', 'created_at']
     def has_add_permission(self, request): return False
+
+
+from . import loyalty_admin  # Register reception and loyalty administration.
 

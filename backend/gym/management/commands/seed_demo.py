@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, time
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from django.db import transaction
-from gym.models import Location, Plan, GymClass, Trainer, ConsultationSlot
+from gym.models import Location, Plan, GymClass, Trainer, ConsultationSlot, Reward
 from gym.demo_data import TRAINERS, WEEK
 
 class Command(BaseCommand):
@@ -19,7 +19,14 @@ class Command(BaseCommand):
             ('Twój rytm', '149.00', 30, '30 dni treningów i zajęć grupowych bez limitu.', True),
             ('Pełna moc', '389.00', 90, '90 dni regularności. Zbuduj nawyk, który zostaje.', False),
         ]:
-            Plan.objects.get_or_create(name=name, defaults={'price': price, 'days': days, 'description': description, 'featured': featured})
+            Plan.objects.get_or_create(name=name, defaults={'price': price, 'days': days, 'description': description, 'featured': featured, 'points_per_visit': 5 if days == 1 else 20 if days >= 90 else 10})
+        for code, name, cost, stock, description in [
+            ('napoj', 'Napój izotoniczny', 100, 100, 'Jedna butelka napoju izotonicznego 500 ml. Odbiór w recepcji.'),
+            ('bidon', 'Bidon FitZone', 200, 50, 'Bidon treningowy 700 ml na kolejne aktywne dni. Odbiór w recepcji.'),
+            ('recznik', 'Ręcznik treningowy', 400, 25, 'Poręczny ręcznik z kolekcji FitZone. Odbiór w recepcji.'),
+            ('trening', 'Trening personalny 30 min', 700, 10, 'Indywidualna sesja z trenerem. Termin ustal w recepcji po wymianie punktów.'),
+        ]:
+            Reward.objects.get_or_create(code=code, defaults={'name': name, 'cost': cost, 'stock': stock, 'description': description})
         clubs = [center, mokotow]
         trainers = []
         for profile in TRAINERS:

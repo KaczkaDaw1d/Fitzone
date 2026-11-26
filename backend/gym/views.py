@@ -22,6 +22,7 @@ from .serializers import ClassSerializer, LocationSerializer, MembershipSerializ
 from .payments import fulfill_payment
 
 logger = logging.getLogger(__name__)
+from .avatars import avatar_url
 User = get_user_model()
 
 @ensure_csrf_cookie
@@ -122,6 +123,7 @@ class MeView(APIView):
         context = {'booked_ids': set(class_map)}
         return Response({
             'user': user_data(request.user),
+            'avatar_url': avatar_url(request.user),
             'memberships': MembershipSerializer(memberships, many=True).data,
             'bookings': [{'id': b.pk, 'gym_class': ClassSerializer(class_map[b.gym_class_id], context=context).data} for b in bookings],
             'orders': OrderSerializer(Order.objects.filter(user=request.user)[:30], many=True).data,
@@ -174,7 +176,8 @@ class CheckoutView(APIView):
         data = CheckoutInput(data=request.data)
         data.is_valid(raise_exception=True)
         plan = get_object_or_404(Plan, pk=data.validated_data['plan_id'], active=True)
-        order = Order.objects.create(user=request.user, plan=plan, plan_name=plan.name, days=plan.days, amount=plan.price)
+        order = Order.objects.create(user=request.user, plan=plan, plan_name=plan.name, days=plan.days, amount=plan.price,
+            points_per_visit=plan.points_per_visit)
         try:
             client = stripe.StripeClient(settings.STRIPE_SECRET_KEY)
             session = client.v1.checkout.sessions.create(
