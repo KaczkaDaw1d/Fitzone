@@ -17,8 +17,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from .models import Booking, GymClass, Location, Membership, Order, Plan
-from .serializers import ClassSerializer, LocationSerializer, MembershipSerializer, OrderSerializer, PlanSerializer
+from .models import Booking, GymClass, Location, Membership, Order, Plan, Consultation
+from .serializers import ClassSerializer, LocationSerializer, MembershipSerializer, OrderSerializer, PlanSerializer, ConsultationSerializer
 from .payments import fulfill_payment
 
 logger = logging.getLogger(__name__)
@@ -125,6 +125,8 @@ class MeView(APIView):
             'memberships': MembershipSerializer(memberships, many=True).data,
             'bookings': [{'id': b.pk, 'gym_class': ClassSerializer(class_map[b.gym_class_id], context=context).data} for b in bookings],
             'orders': OrderSerializer(Order.objects.filter(user=request.user)[:30], many=True).data,
+            'consultations': ConsultationSerializer(Consultation.objects.filter(user=request.user,
+                slot__starts_at__gt=timezone.now()).select_related('slot__trainer', 'slot__location'), many=True).data,
         })
 
 class CatalogView(APIView):

@@ -204,3 +204,22 @@ Ograniczenia częstotliwości DRF są podstawową ochroną aplikacyjną i używa
 - Render: https://render.com/docs/deploy-django
 - Konfiguracja Render: https://render.com/docs/blueprint-spec
 
+
+## Trenerzy i konsultacje
+
+Widok `/trenerzy` prezentuje cztery fikcyjne profile ze specjalizacjami, przykładowymi kwalifikacjami i ilustracyjnymi zdjęciami Pexels. Bezpłatne konsultacje trwają 30 minut, odbywają się w klubie i wymagają zalogowania, bez aktywnego karnetu. Rezerwację można anulować w panelu konta przed rozpoczęciem spotkania. Serwer blokuje podwójny zapis na termin oraz nakładające się konsultacje tego samego użytkownika.
+
+- `GET /api/trainers/` — profile i terminy na najbliższe 21 dni; bez danych innych klientów.
+- `POST /api/consultation-slots/:id/reserve/` — rezerwacja terminu, sesja i CSRF wymagane.
+- `DELETE /api/consultations/:id/` — anulowanie własnej konsultacji.
+- `GET /api/me/` zawiera również własne nadchodzące konsultacje.
+
+Migracja `0002` dodaje modele `Trainer`, `ConsultationSlot`, `Consultation` oraz identyfikator generowanych zajęć. `seed_demo` tworzy ofertę na 14 dni: odmienny zestaw zajęć dla każdego dnia tygodnia i konsultacje w dni robocze o 12:00 i 14:00. Ponowne uruchomienie nie powiela danych. Przy aktualizacji starszego grafiku zmienia wyłącznie dokładnie rozpoznane, przyszłe zajęcia demonstracyjne bez rezerwacji; zachowuje zajęcia z rezerwacjami i pozycje dodane ręcznie. Dlatego zarezerwowane starsze zajęcia mogą pozostać obok nowej oferty. Zmiana profili i terminów jest dostępna w panelu Django. Dostępność nie odnawia się automatycznie każdego dnia: po wyczerpaniu horyzontu uruchom ponownie `seed_demo` lub uzupełnij terminy w panelu.
+
+Źródła zdjęć (Pexels, zdjęcia ilustracyjne, nie przedstawiają fikcyjnych osób):
+- Fire Flintq8: https://www.pexels.com/photo/portrait-of-woman-in-top-at-gym-20418608/
+- Doğu Tuncer: https://www.pexels.com/photo/portrait-of-man-at-gym-17210052/
+- Mikhail Nilov: https://www.pexels.com/photo/woman-writing-on-whiteboard-6739925/
+- Ali Alcántara: https://www.pexels.com/photo/portrait-of-man-in-gym-14591530/
+- Licencja: https://www.pexels.com/license/
+

@@ -1,6 +1,10 @@
 from django.urls import path
 from . import views
+from .consultations import TrainersView, ReserveConsultationView, CancelConsultationView
 urlpatterns = [
+    path('trainers/', TrainersView.as_view()),
+    path('consultation-slots/<int:slot_id>/reserve/', ReserveConsultationView.as_view()),
+    path('consultations/<int:consultation_id>/', CancelConsultationView.as_view()),
     path('health/', views.health), path('csrf/', views.csrf),
     path('auth/register/', views.RegisterView.as_view()), path('auth/login/', views.LoginView.as_view()),
     path('auth/logout/', views.LogoutView.as_view()), path('me/', views.MeView.as_view()),

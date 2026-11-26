@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, time
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from gym.models import Location, Plan, GymClass
+from django.db import transaction
+from gym.models import Location, Plan, GymClass, Trainer, ConsultationSlot
+from gym.demo_data import TRAINERS, WEEK
 
 class Command(BaseCommand):
     help = 'Dodaje przykładową ofertę i grafik na 14 dni. Nie tworzy kont ani płatności.'
@@ -18,15 +20,43 @@ class Command(BaseCommand):
             ('Pełna moc', '389.00', 90, '90 dni regularności. Zbuduj nawyk, który zostaje.', False),
         ]:
             Plan.objects.get_or_create(name=name, defaults={'price': price, 'days': days, 'description': description, 'featured': featured})
+        clubs = [center, mokotow]
+        trainers = []
+        for profile in TRAINERS:
+            data = profile.copy()
+            club, photo_id = data.pop('club'), data.pop('photo_id')
+            data['location'] = clubs[club]
+            data['photo_url'] = f'https://images.pexels.com/photos/{photo_id}/pexels-photo-{photo_id}.jpeg?auto=compress&cs=tinysrgb&w=800'
+            trainer, _ = Trainer.objects.get_or_create(slug=data.pop('slug'), defaults=data)
+            trainers.append(trainer)
+        legacy = [('Morning Flow', 7, 30, 0, 'Anna Nowak'), ('Strong Body', 17, 0, 1, 'Michał Wójcik'),
+                  ('HIIT the Beat', 18, 30, 0, 'Julia Kowalska'), ('Evening Reset', 20, 0, 1, 'Anna Nowak')]
         for offset in range(14):
             day = timezone.localdate() + timedelta(days=offset)
-            for name, category, trainer, hour, minute, duration, location in [
-                ('Morning Flow', 'Joga', 'Anna Nowak', 7, 30, 60, center),
-                ('Strong Body', 'Siła', 'Michał Wójcik', 17, 0, 50, mokotow),
-                ('HIIT the Beat', 'Cardio', 'Julia Kowalska', 18, 30, 45, center),
-                ('Evening Reset', 'Mobilność', 'Anna Nowak', 20, 0, 60, mokotow),
-            ]:
+            for index, (name, category, coach, hour, minute, duration, club) in enumerate(WEEK[day.weekday()]):
                 start = timezone.make_aware(datetime.combine(day, time(hour, minute)))
-                GymClass.objects.get_or_create(name=name, starts_at=start, location=location,
-                    defaults={'category': category, 'trainer': trainer, 'duration': duration, 'capacity': 16})
+                key = f'weekly-v2:{day}:{index}'
+                if GymClass.objects.filter(demo_key=key).exists(): continue
+                values = dict(name=name, category=category, trainer=TRAINERS[coach]['name'],
+                              starts_at=start, duration=duration, location=clubs[club], capacity=16)
+                # Upgrade only the exact, unreserved legacy demo row. Bookings and custom classes stay intact.
+                old_name, old_hour, old_minute, old_club, old_trainer = legacy[index]
+                with transaction.atomic():
+                    old = GymClass.objects.select_for_update().filter(demo_key__isnull=True, name=old_name,
+                        trainer=old_trainer, location=clubs[old_club],
+                        starts_at=timezone.make_aware(datetime.combine(day, time(old_hour, old_minute)))).first()
+                    if old and not old.bookings.exists() and old.starts_at > timezone.now():
+                        for field, value in values.items(): setattr(old, field, value)
+                        old.demo_key = key
+                        old.save()
+                    else:
+                        GymClass.objects.get_or_create(demo_key=key, defaults=values)
+            if day.weekday() < 5:
+                for coach in trainers:
+                    for hour in [12, 14]:
+                        start = timezone.make_aware(datetime.combine(day, time(hour)))
+                        if start > timezone.now():
+                            ConsultationSlot.objects.get_or_create(trainer=coach, starts_at=start,
+                                defaults={'location': coach.location, 'duration': 30})
         self.stdout.write(self.style.SUCCESS('Oferta i przykładowy grafik gotowe. Lokalizacje są fikcyjnymi klubami projektu.'))
+

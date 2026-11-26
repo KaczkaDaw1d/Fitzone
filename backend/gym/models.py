@@ -21,6 +21,7 @@ class Plan(models.Model):
     def __str__(self): return self.name
 
 class GymClass(models.Model):
+    demo_key = models.CharField(max_length=80, unique=True, null=True, blank=True, editable=False)
     name = models.CharField(max_length=100)
     category = models.CharField(max_length=50)
     trainer = models.CharField(max_length=100)
@@ -65,3 +66,50 @@ class Booking(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints = [models.UniqueConstraint(fields=['user', 'gym_class'], name='unique_user_class')]
+
+
+class Trainer(models.Model):
+    slug = models.SlugField(unique=True)
+    name = models.CharField(max_length=100)
+    specialty = models.CharField(max_length=100)
+    bio = models.TextField()
+    qualifications = models.JSONField(default=list)
+    experience_years = models.PositiveIntegerField(default=1)
+    photo_url = models.URLField()
+    photo_source = models.URLField()
+    location = models.ForeignKey(Location, on_delete=models.PROTECT)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self): return self.name
+
+
+class ConsultationSlot(models.Model):
+    trainer = models.ForeignKey(Trainer, on_delete=models.PROTECT, related_name='slots')
+    location = models.ForeignKey(Location, on_delete=models.PROTECT)
+    starts_at = models.DateTimeField()
+    duration = models.PositiveIntegerField(default=30)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['starts_at', 'trainer_id']
+        constraints = [
+            models.UniqueConstraint(fields=['trainer', 'starts_at'], name='unique_trainer_consultation_slot'),
+            models.CheckConstraint(condition=models.Q(duration__gt=0), name='positive_consultation_duration'),
+        ]
+
+    def __str__(self): return f'{self.trainer} · {self.starts_at:%d.%m %H:%M}'
+
+
+class Consultation(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    slot = models.OneToOneField(ConsultationSlot, on_delete=models.PROTECT, related_name='consultation')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['slot__starts_at']
+
+    def __str__(self): return f'{self.user} · {self.slot}'
+
