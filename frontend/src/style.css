@@ -31,3 +31,19 @@ body{background:var(--page);color:var(--text)}
 @media(max-width:600px){.header-tools{margin-left:auto}.header .nav.open{margin-left:0}.theme-toggle{min-height:37px;font-size:11px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* Separate views keep navigation in the same tab. */
+#main-content{outline:none;min-height:calc(100vh - 245px)}
+.inner-page{border-top:1px solid var(--border)}
+.inner-page>.section,.inner-page>.plans-section>.section{padding-top:48px;min-height:60vh}
+.nav>a[aria-current=page]:not(.button){color:#64851f;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+.page-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.page-shortcut{display:block;padding:28px;border:1px solid var(--border);border-radius:9px;background:var(--surface);transition:border-color .15s,transform .15s}
+.page-shortcut:hover{border-color:#85a63c;transform:translateY(-3px)}
+.page-shortcut>svg{color:#6c8d28;margin-bottom:24px}.page-shortcut h3{font-size:22px;margin-bottom:10px;letter-spacing:-.6px}.page-shortcut p{font-size:13px;color:var(--muted)}
+.account-entry h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1px;margin:20px 0}.account-entry h1 span{color:#80a335}.account-entry>p{color:var(--muted)}.account-entry>.text-link{margin-left:24px}
+[data-theme=dark] .nav>a[aria-current=page]:not(.button),[data-theme=dark] .page-shortcut>svg,[data-theme=dark] .account-entry h1 span{color:var(--lime)}
+@media(max-width:600px){.page-shortcuts{grid-template-columns:1fr}.page-shortcut{padding:24px}.page-shortcut>svg{margin-bottom:15px}.inner-page>.section,.inner-page>.plans-section>.section{padding-top:32px}.account-entry>.text-link{display:flex;margin:20px 0 0}}
+
+.section-heading h1{font-size:32px;letter-spacing:-1.1px;line-height:1.2;margin:12px 0 0;font-weight:700}.section-heading h1 span{color:#8eb232}[data-theme=dark] .section-heading h1 span{color:var(--lime)}
+@media(max-width:600px){.section-heading h1{font-size:28px}}
+
