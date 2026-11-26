@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "django",
-  "buildCommand": "python scripts/build_vercel.py"
+  "buildCommand": "python scripts/build_vercel.py",
+  "git": {
+    "deploymentEnabled": true
+  }
 }
+
