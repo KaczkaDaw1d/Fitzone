@@ -59,7 +59,7 @@ function TrainerCard({ trainer, slots, expanded, disabled, onToggle, onReserve, 
   const slot = times.find(slot => String(slot.id) === chosen);
 
   return <article className="trainer-card">
-    <div className="trainer-photo">{imageFailed ? <div className="trainer-photo-fallback"><UserRound size={64}/><span>Zdjęcie ilustracyjne</span></div> : <img src={trainer.photo_url} alt="Zdjęcie ilustracyjne osoby ćwiczącej na siłowni" loading="lazy" width="800" height="600" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}/>}
+    <div className="trainer-photo">{imageFailed ? <div className="trainer-photo-fallback"><UserRound size={64}/><span>Zdjęcie ilustracyjne</span></div> : <img src={trainer.photo_url} alt="Zdjęcie ilustracyjne prowadzenia treningu personalnego" style={{ objectPosition: ({ 'anna-nowak': 'center 40%', 'michal-wojcik': 'center top', 'julia-kowalska': 'center 40%', 'tomasz-zielinski': 'center 30%' })[trainer.slug] || 'center 30%' }} loading="lazy" width="800" height="600" referrerPolicy="no-referrer" onError={() => setImageFailed(true)}/>}
       <span className="trainer-experience">{trainer.experience_years} lat doświadczenia</span></div>
     <div className="trainer-body"><span className="eyebrow muted">{trainer.specialty}</span><h2>{trainer.name}</h2><p className="trainer-location"><MapPin size={15}/>{trainer.location.name}</p><p className="trainer-bio">{trainer.bio}</p>
       <h3>Przykładowe kwalifikacje</h3><ul className="trainer-qualifications">{trainer.qualifications.map(item => <li key={item}><Check size={15}/>{item}</li>)}</ul>

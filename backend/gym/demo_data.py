@@ -4,19 +4,19 @@ TRAINERS = [
     dict(slug='anna-nowak', name='Anna Nowak', specialty='Mobilność i spokojny start', experience_years=6,
          bio='Pomaga odzyskać swobodę ruchu i oswoić pierwsze treningi. Łączy ćwiczenia mobilności, pracę z oddechem i spokojne budowanie siły. Na konsultacji wspólnie ustalicie cel oraz komfortowe tempo pracy.',
          qualifications=['Instruktorka rekreacji ruchowej', 'Szkolenie z mobilności i stretchingu', 'Kurs pierwszej pomocy'],
-         photo_id=20418608, photo_source='https://www.pexels.com/photo/portrait-of-woman-in-top-at-gym-20418608/', club=0),
+         photo_id=16966329, photo_source='https://www.pexels.com/photo/female-trainer-instructing-a-male-athlete-16966329/', club=0),
     dict(slug='michal-wojcik', name='Michał Wójcik', specialty='Siła i technika ćwiczeń', experience_years=8,
          bio='Uczy pewnego poruszania się po siłowni: od pierwszego przysiadu po świadome zwiększanie obciążeń. Stawia na technikę, regularność i plan dopasowany do codziennego życia, bez presji na rekordy.',
          qualifications=['Trener personalny', 'Instruktor treningu siłowego', 'Szkolenie z programowania treningu'],
-         photo_id=17210052, photo_source='https://www.pexels.com/photo/portrait-of-man-at-gym-17210052/', club=1),
+         photo_id=17883763, photo_source='https://www.pexels.com/photo/man-with-a-trainer-at-the-gym-17883763/', club=1),
     dict(slug='julia-kowalska', name='Julia Kowalska', specialty='Kondycja i trening funkcjonalny', experience_years=5,
          bio='Zamienia trening w konkretną dawkę energii. Łączy ćwiczenia funkcjonalne z pracą nad wytrzymałością, a poziom trudności dobiera do Twojego doświadczenia. Pomoże zbudować nawyk ruchu i przygotować pierwszy plan.',
          qualifications=['Trenerka personalna', 'Instruktorka fitness', 'Szkolenie z treningu funkcjonalnego'],
-         photo_id=6739925, photo_source='https://www.pexels.com/photo/woman-writing-on-whiteboard-6739925/', club=0),
+         photo_id=7697769, photo_source='https://www.pexels.com/photo/a-personal-trainer-handing-a-dumbbell-to-her-client-7697769/', club=0),
     dict(slug='tomasz-zielinski', name='Tomasz Zieliński', specialty='Sprawność i trening dla początkujących', experience_years=7,
          bio='Pomaga wrócić do regularnego ruchu po dłuższej przerwie. Buduje plany oparte na prostych ćwiczeniach, stopniowym postępie i realnych celach. Na konsultacji pokaże, od czego zacząć i jak korzystać ze sprzętu.',
          qualifications=['Trener personalny', 'Instruktor treningu funkcjonalnego', 'Kurs treningu z kettlebell'],
-         photo_id=14591530, photo_source='https://www.pexels.com/photo/portrait-of-man-in-gym-14591530/', club=1),
+         photo_id=35986386, photo_source='https://www.pexels.com/photo/personal-trainer-assisting-with-incline-dumbbell-press-35986386/', club=1),
 ]
 
 # Monday through Sunday: name, category, trainer index, hour, minute, duration, club.

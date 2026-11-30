@@ -217,10 +217,10 @@ Widok `/trenerzy` prezentuje cztery fikcyjne profile ze specjalizacjami, przykł
 Migracja `0002` dodaje modele `Trainer`, `ConsultationSlot`, `Consultation` oraz identyfikator generowanych zajęć. `seed_demo` tworzy ofertę na 14 dni: odmienny zestaw zajęć dla każdego dnia tygodnia i konsultacje w dni robocze o 12:00 i 14:00. Ponowne uruchomienie nie powiela danych. Przy aktualizacji starszego grafiku zmienia wyłącznie dokładnie rozpoznane, przyszłe zajęcia demonstracyjne bez rezerwacji; zachowuje zajęcia z rezerwacjami i pozycje dodane ręcznie. Dlatego zarezerwowane starsze zajęcia mogą pozostać obok nowej oferty. Zmiana profili i terminów jest dostępna w panelu Django. Dostępność nie odnawia się automatycznie każdego dnia: po wyczerpaniu horyzontu uruchom ponownie `seed_demo` lub uzupełnij terminy w panelu.
 
 Źródła zdjęć (Pexels, zdjęcia ilustracyjne, nie przedstawiają fikcyjnych osób):
-- Fire Flintq8: https://www.pexels.com/photo/portrait-of-woman-in-top-at-gym-20418608/
-- Doğu Tuncer: https://www.pexels.com/photo/portrait-of-man-at-gym-17210052/
-- Mikhail Nilov: https://www.pexels.com/photo/woman-writing-on-whiteboard-6739925/
-- Ali Alcántara: https://www.pexels.com/photo/portrait-of-man-in-gym-14591530/
+- Ardit Mbrati: https://www.pexels.com/photo/female-trainer-instructing-a-male-athlete-16966329/
+- @marcuschanmedia: https://www.pexels.com/photo/man-with-a-trainer-at-the-gym-17883763/
+- Mikhail Nilov: https://www.pexels.com/photo/a-personal-trainer-handing-a-dumbbell-to-her-client-7697769/
+- Jessie Kiermayr: https://www.pexels.com/photo/personal-trainer-assisting-with-incline-dumbbell-press-35986386/
 - Licencja: https://www.pexels.com/license/
 
 
